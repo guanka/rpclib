@@ -90,7 +90,7 @@ set(DEP_SOURCES
   ${RPCLIB_DEPENDENCIES}/src/format.cc
   ${RPCLIB_DEPENDENCIES}/src/posix.cc)
 
-add_library(${PROJECT_NAME}
+add_library(${PROJECT_NAME} SHARED
   lib/rpc/dispatcher.cc
   lib/rpc/server.cc
   lib/rpc/client.cc
@@ -252,9 +252,9 @@ if(NOT MSVC)  # Don't install pkg-config files when building with MSVC
   set(libdir "${CMAKE_INSTALL_PREFIX}/lib")
   set(includedir "${CMAKE_INSTALL_PREFIX}/include")
   set(rpclib_version ${PROJECT_VERSION})
+  set(target1 ${PROJECT_NAME})
   get_target_property(rpclib_cflags ${PROJECT_NAME} COMPILE_OPTIONS)
   string(REPLACE ";" " " rpclib_cflags "${rpclib_cflags}") # Convert list to string
-
   configure_file(rpclib.pc.in "${CMAKE_CURRENT_BINARY_DIR}/rpclib.pc" @ONLY)
   install(FILES "${CMAKE_CURRENT_BINARY_DIR}/rpclib.pc" DESTINATION "${libdir}/pkgconfig")
 endif()

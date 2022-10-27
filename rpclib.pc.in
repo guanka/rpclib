@@ -6,5 +6,5 @@ includedir=@includedir@
 Name: rpclib
 Description: rpclib is a msgpack-rpc library written using modern C++
 Version: @rpclib_version@
-Libs: -L${libdir} -l@OUTPUT_LIBRARY_NAME@
-Cflags: -I${includedir} @rpclib_cflags@
+Libs: -L${libdir}  -l@PROJECT_NAME@ 
+Cflags: -I${includedir}
