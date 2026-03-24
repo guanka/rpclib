@@ -90,6 +90,7 @@ set(DEP_SOURCES
   ${RPCLIB_DEPENDENCIES}/src/format.cc
   ${RPCLIB_DEPENDENCIES}/src/posix.cc)
 
+
 add_library(${PROJECT_NAME} SHARED
   lib/rpc/dispatcher.cc
   lib/rpc/server.cc
@@ -178,6 +179,55 @@ target_include_directories(
   )
 
 install(TARGETS ${PROJECT_NAME} DESTINATION lib EXPORT rpclibTargets)
+
+add_library(${PROJECT_NAME}_static STATIC
+  lib/rpc/dispatcher.cc
+  lib/rpc/server.cc
+  lib/rpc/client.cc
+  lib/rpc/this_handler.cc
+  lib/rpc/this_session.cc
+  lib/rpc/this_server.cc
+  lib/rpc/rpc_error.cc
+  lib/rpc/detail/server_session.cc
+  lib/rpc/detail/response.cc
+  lib/rpc/detail/client_error.cc
+  lib/rpc/nonstd/optional.cc
+  ${DEP_SOURCES}
+  ${DEP_HEADERS}
+  ${RPCLIB_HEADERS})
+target_compile_definitions(${PROJECT_NAME}_static
+  PRIVATE
+    "${RPCLIB_COMPILE_DEFINITIONS}"
+    "${RPCLIB_ARCH_DEF}"
+    "ASIO_STANDALONE"
+    "RPCLIB_ASIO=clmdep_asio"
+    "RPCLIB_FMT=clmdep_fmt"
+  PUBLIC
+    "${RPCLIB_OS_DEF}"
+    "RPCLIB_MSGPACK=clmdep_msgpack"
+  )
+if(RPCLIB_ENABLE_LOGGING)
+  target_compile_definitions(${PROJECT_NAME}_static PRIVATE "RPCLIB_ENABLE_LOGGING")
+endif()
+
+if(RPCLIB_BUILD_FLAGS)
+  target_compile_options(${PROJECT_NAME}_static PRIVATE ${RPCLIB_BUILD_FLAGS})
+endif()
+
+if(RPCLIB_COMPILE_DEFINITIONS)
+  set_target_properties(${PROJECT_NAME}_static
+    PROPERTIES
+    COMPILE_DEFINITIONS "${RPCLIB_COMPILE_DEFINITIONS}")
+endif()
+target_link_libraries(${PROJECT_NAME}_static ${RPCLIB_DEP_LIBRARIES})
+
+target_include_directories(
+  ${PROJECT_NAME}_static SYSTEM
+  PRIVATE ${RPCLIB_DEPENDENCIES}/include
+  )
+
+install(TARGETS ${PROJECT_NAME}_static DESTINATION lib EXPORT rpclibTargets)
+
 install(DIRECTORY include/
   DESTINATION include
   FILES_MATCHING
